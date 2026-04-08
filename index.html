@@ -1,0 +1,995 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Brides Profiles</title>
+    <style>
+      body {
+        font-family: "Segoe UI";
+        background: #f4f6f9;
+        margin: 0;
+        padding: 20px;
+      }
+
+      h2 {
+        text-align: center;
+      }
+
+      .container {
+        display: flex;
+        gap: 16px;
+        overflow-x: auto;
+      }
+
+      .card {
+        min-width: 300px;
+        background: white;
+        border-radius: 14px;
+        padding: 12px;
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
+        transition: all 0.25s ease;
+        cursor: pointer;
+      }
+
+      .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 18px rgba(0, 0, 0, 0.12);
+      }
+
+      .card img {
+        width: 100%;
+        height: 300px;
+        border-radius: 10px;
+        object-fit: cover;
+        cursor: pointer;
+      }
+
+      .name {
+        font-size: 17px;
+        font-weight: bold;
+        margin-top: 8px;
+      }
+
+      .row {
+        font-size: 12px;
+        margin: 4px 0;
+      }
+
+      .group {
+        border-top: 1px solid #eee;
+        padding-top: 6px;
+        margin-top: 6px;
+      }
+
+      /* Drawer */
+      .drawer {
+        position: fixed;
+        right: -420px;
+        top: 0;
+        width: 420px;
+        height: 100%;
+        background: white;
+        /* box-shadow: -4px 0 10px rgba(0,0,0,0.15); */
+        padding: 20px;
+        transition: 0.3s;
+        overflow-y: auto;
+        z-index: 999;
+      }
+
+      .drawer.open {
+        right: 0;
+      }
+
+      /* Modal */
+      .modal {
+        display: none;
+        position: fixed;
+        backdrop-filter: blur(3px);
+        background: rgba(0, 0, 0, 0.82);
+        width: 100%;
+        height: 100%;
+        justify-content: center;
+        align-items: center;
+        left: 0;
+        top: 0;
+        z-index: 999;
+        height: 100vh;
+        width: 100vw;
+      }
+
+      .modal-content {
+        position: relative;
+      }
+
+      .modal img {
+        max-width: 80vw;
+        max-height: 85vh;
+        border-radius: 12px;
+      }
+
+      .close-btn {
+        position: absolute;
+        top: -10px;
+        right: -10px;
+        background: #fff;
+        border-radius: 50%;
+        padding: 6px 10px;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        font-weight: bold;
+      }
+
+      .card {
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .card:active {
+        cursor: grabbing;
+      }
+
+      .container {
+        cursor: grab;
+      }
+
+      .toolbar {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin-bottom: 15px;
+        position: sticky;
+        top: 0;
+        background: #f4f6f9;
+        padding: 10px;
+        z-index: 10;
+      }
+
+      .toolbar select,
+      .toolbar button {
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="toolbar">
+      <select id="sortBy">
+        <option value="">Sort By</option>
+        <option value="compatibility">Compatibility</option>
+        <option value="age">Age</option>
+        <option value="ageDiff">Age Difference</option>
+        <option value="lpa">LPA</option>
+        <option value="location">Location</option>
+        <option value="height">Height</option>
+      </select>
+
+      <select id="sortOrder">
+        <option value="asc">Ascending</option>
+        <option value="desc">Descending</option>
+      </select>
+
+      <button onclick="applySort()">Sort</button>
+    </div>
+
+    <div class="container" id="container"></div>
+
+    <!-- <div class="drawer" id="drawer"></div> -->
+
+    <div class="modal" id="modal" onclick="outsideClick(event)">
+      <div class="modal-content">
+        <div class="close-btn" onclick="closeModal()">✖</div>
+        <img id="modalImg" />
+      </div>
+    </div>
+
+    <script>
+      const profiles1 = [
+        {
+          type: "Bride",
+          name: "Bhanurekha Jami",
+          age: "30 Yrs 3 Months 16 Days",
+          ageDiff: "3 Years 6 Months 28 Days",
+          profileSource: "Gandla Community - VJA",
+          dob: "12/23/1995",
+          tob: "17:55",
+          nakshatram: "Poorvashada",
+          padam: "4",
+          raasi: "Dhanusha",
+          animal: "Kothi",
+          brideSide: "Yes",
+          divili: "Yes",
+          height: "5.5",
+          color: "Fair",
+          education: "B.Tech (EEE)",
+          company: "TCS",
+          location: "Hyderabad",
+          lpa: null,
+          father: "Nageshwara Rao",
+          mother: "Varalaxmi",
+          siblings: "Kamal Kumari - Married",
+          address: "Opp. to Union Bank, Alampuram, West Godavari",
+          phone1: "9490890547",
+          phone2: "8790343481",
+          image: "1lvPeVAJQ_oMEQFGMulyqElWptgPc-6uX",
+        },
+        {
+          type: "Bride",
+          name: "Saahithi Chinthada",
+          age: "27 Yrs 6 Months 27 Days",
+          ageDiff: "6 Years 3 Months 18 Days",
+          profileSource: "Sri Mangalyam Matrimony",
+          dob: "9/12/1998",
+          tob: "18:40",
+          nakshatram: "Rohini",
+          padam: null,
+          raasi: "Vrushabha",
+          animal: "Paamu",
+          brideSide: "No",
+          divili: "No",
+          height: "5.3",
+          color: "Fair",
+          education: "B.Tech",
+          company: null,
+          location: "Hyderabad",
+          lpa: "20",
+          father: null,
+          mother: null,
+          siblings: null,
+          address: "Vijayawada",
+          phone1: null,
+          phone2: null,
+          image: "1BISaIXn5o3Tjut-txzt-Z9bZGdDURfXY",
+        },
+        {
+          type: "Bride",
+          name: "Sandhya Terlapu",
+          age: "27 Yrs 11 Months 20 Days",
+          ageDiff: "5 Years 10 Months 25 Days",
+          profileSource: "Sri Mangalyam Matrimony",
+          dob: "4/19/1998",
+          tob: "11:13",
+          nakshatram: "Uttarashada",
+          padam: null,
+          raasi: "Dhanusha",
+          animal: "Mungisa",
+          brideSide: "Yes",
+          divili: "Yes",
+          height: "5.4",
+          color: "Fair",
+          education: "B.Tech",
+          company: null,
+          location: "Bangalore",
+          lpa: "18",
+          father: null,
+          mother: null,
+          siblings: null,
+          address: "Rajahmundry",
+          phone1: null,
+          phone2: null,
+          image: "1ja9XF0Q51yiwtsGASsMptWcsYIGXbtzc",
+        },
+        {
+          type: "Bride",
+          name: "Sruthi Vemulapatti",
+          age: "29 Yrs 4 Months 24 Days",
+          ageDiff: "4 Years 5 Months 21 Days",
+          profileSource: "Skanda Matrimony",
+          dob: "11/15/1996",
+          tob: "7:35",
+          nakshatram: "Poorvashada",
+          padam: null,
+          raasi: "Dhanusha",
+          animal: "Kothi",
+          brideSide: "Yes",
+          divili: "Yes",
+          height: "5.5",
+          color: null,
+          education: "B.Tech",
+          company: null,
+          location: "Hyderabad",
+          lpa: "18",
+          father: null,
+          mother: null,
+          siblings: null,
+          address: "Kakinada",
+          phone1: null,
+          phone2: null,
+          image: "1lKDTdBnKnuzigRRxvDExyKzll5EJF7FY",
+        },
+        {
+          type: "Bride",
+          name: "Sowmya Kagitha",
+          age: "29 Yrs 5 Months 16 Days",
+          ageDiff: "4 Years 4 Months 28 Days",
+          profileSource: "Gandla Community - VJA",
+          dob: "10/23/1996",
+          tob: "23:30",
+          nakshatram: "Poorvabhadra",
+          padam: "3",
+          raasi: "Kumbha",
+          animal: null,
+          brideSide: "No",
+          divili: "Yes",
+          height: "5.4",
+          color: null,
+          education: null,
+          company: null,
+          location: null,
+          lpa: null,
+          father: "Sathyanarayana",
+          mother: "Sathyavathi",
+          siblings: "One Elder brother",
+          address: "RTC Colony, Madhurawada, Visakhapatnam",
+          phone1: "9959441144",
+          phone2: null,
+          image: "1UfKpyqd6o_T-TccDzEwQRaSk8QYNyHrI",
+        },
+        {
+          type: "Bride",
+          name: "Jagadeeswari Sri Sravani",
+          age: "25 Yrs 10 Months 16 Days",
+          ageDiff: "7 Years 11 Months 28 Days",
+          profileSource: "Gandla Community - VJA",
+          dob: "5/23/2000",
+          tob: "14:30",
+          nakshatram: "Uttarashada",
+          padam: "3",
+          raasi: "Makara",
+          animal: "Mungisa",
+          brideSide: "Yes",
+          divili: "No",
+          height: "5.3",
+          color: "White",
+          education: "B.Tech (CSE)",
+          company: "Virtusa",
+          location: "Hyderabad",
+          lpa: null,
+          father: "Rajesh Khanna - Late",
+          mother: "Chellayamma",
+          siblings: "Younger Brother",
+          address: "Palakol, West Godavari",
+          phone1: "7569761941",
+          phone2: "9490763388",
+          image: "12ELmoz1dpAU-0TW8M2xFST9GpxPzvyHM",
+        },
+        {
+          type: "Bride",
+          name: "Bhanu Rekha Palisetty",
+          age: "30 Yrs 11 Months 19 Days",
+          ageDiff: "2 Years 10 Months 26 Days",
+          profileSource: "Gandla Community - VJA",
+          dob: "4/20/1995",
+          tob: "13:10",
+          nakshatram: "Moola",
+          padam: null,
+          raasi: "Dhanusha",
+          animal: "Kukka",
+          brideSide: "No",
+          divili: null,
+          height: "5.5",
+          color: null,
+          education: null,
+          company: null,
+          location: "Hyderabad",
+          lpa: null,
+          father: null,
+          mother: null,
+          siblings: null,
+          address: null,
+          phone1: null,
+          phone2: null,
+          image: "1gspoCkWI96j0-PLWdh-ebdI8btOIV9ek",
+        },
+        {
+          type: "Bride",
+          name: "Durga Snehitha Narava",
+          age: "28 Yrs 9 Months 12 Days",
+          ageDiff: "5 Years 1 Months 2 Days",
+          profileSource: "Gandla Community - VJA",
+          dob: "6/27/1997",
+          tob: "11:41",
+          nakshatram: "Uttarabhadra",
+          padam: null,
+          raasi: "Meena",
+          animal: "Not specified",
+          brideSide: "Yes",
+          divili: null,
+          height: "5.5",
+          color: "White",
+          education: "B.Tech (Civil)",
+          company: "Telamon Technologies",
+          location: "Pune",
+          lpa: null,
+          father: "Gandhi",
+          mother: "Sundari",
+          siblings: "Raaga Priyanka - married",
+          address: "Visakhapatnam",
+          phone1: "9032215518",
+          phone2: "9032215519",
+          image: "1fIQhKV5TuCBdngZAXn3Kpu69ROEpnxzj",
+        },
+      ];
+
+      const profiles2 = [
+        {
+          type: "Bride",
+          name: "Manvitha Chiruvella",
+          age: "28 Yrs 5 Months 30 Days",
+          ageDiff: "5 Years 4 Months 14 Days",
+          profileSource: "Sri Mangalyam Matrimony",
+          dob: "10/9/1997",
+          tob: "5:00",
+          nakshatram: "Poorvashada",
+          padam: null,
+          raasi: "Dhanusha",
+          animal: null,
+          brideSide: "Yes",
+          divili: null,
+          height: "5.5",
+          color: "White",
+          education: "M.Tech",
+          company: null,
+          location: "Bangalore",
+          lpa: "25",
+          father: "Suresh",
+          mother: "Dhana laxmi",
+          siblings: "One Brother - working",
+          address: "Visakhapatnam & Eluru",
+          phone1: null,
+          phone2: null,
+          image: "1zW8hGtUh1TQzgLj3Ljk4bDL56TxWfBvL",
+        },
+        {
+          type: "Bride",
+          name: "Swathi Devarapalli",
+          age: "31 Yrs 0 Months 14 Days",
+          ageDiff: "2 Years 10 Months 0 Days",
+          profileSource: "Sri Mangalyam Matrimony",
+          dob: "3/25/1995",
+          tob: "4:30",
+          nakshatram: "Poorvashada",
+          padam: null,
+          raasi: "Dhanusha",
+          animal: null,
+          brideSide: null,
+          divili: null,
+          height: "5.4",
+          color: "White",
+          education: "M.Tech",
+          company: null,
+          location: "Bangalore",
+          lpa: "25.6",
+          father: "Srinivas",
+          mother: "Subhashini",
+          siblings: "One Brother - working",
+          address: "Visakhapatnam",
+          phone1: null,
+          phone2: null,
+          image: "1ouVJv5etgP_rhUFUIAxijUQNrz0J2gM9",
+        },
+        {
+          type: "Bride",
+          name: "Karuna Sarva",
+          age: "30 Yrs 6 Months 24 Days",
+          ageDiff: "3 Years 3 Months 21 Days",
+          profileSource: "Sri Mangalyam Matrimony",
+          dob: "9/15/1995",
+          tob: "11:00",
+          nakshatram: "Rohini",
+          padam: null,
+          raasi: "Vrishabha",
+          animal: null,
+          brideSide: null,
+          divili: null,
+          height: "5.5",
+          color: "White",
+          education: "M.Tech",
+          company: null,
+          location: "Bangalore",
+          lpa: "18",
+          father: "Ashok Kumar",
+          mother: "Kamakshi",
+          siblings: "One Brother - studying",
+          address: "Vijayawada",
+          phone1: null,
+          phone2: null,
+          image: "1pwOPItcf__MUcs25PTFHS_E9NIHpDQuQ",
+        },
+        {
+          type: "Bride",
+          name: "Triveni Yaram",
+          age: "29 Yrs 6 Months 21 Days",
+          ageDiff: "4 Years 3 Months 24 Days",
+          profileSource: "Sri Mangalyam Matrimony",
+          dob: "9/18/1996",
+          tob: "21:15",
+          nakshatram: "Anuradha",
+          padam: null,
+          raasi: "Vrischika",
+          animal: null,
+          brideSide: null,
+          divili: null,
+          height: "5.4",
+          color: "White",
+          education: "MBA",
+          company: null,
+          location: "Bangalore",
+          lpa: "12",
+          father: "Vardhan",
+          mother: "Ravali",
+          siblings: "One sister - studying",
+          address: "Ramachandrapuram",
+          phone1: null,
+          phone2: null,
+          image: "1SCUxTTpOWDekvhTwTvi8Rh77RIyIOfPN",
+        },
+        {
+          type: "Bride",
+          name: "Mahalaxmi Kosanapally",
+          age: "29 Yrs 10 Months 7 Days",
+          ageDiff: "4 Years 0 Months 7 Days",
+          profileSource: "Sri Mangalyam Matrimony",
+          dob: "6/1/1996",
+          tob: "20:44",
+          nakshatram: "Anuradha",
+          padam: null,
+          raasi: "Vrischika",
+          animal: null,
+          brideSide: null,
+          divili: null,
+          height: "5.5",
+          color: "White",
+          education: "MBA",
+          company: null,
+          location: "Bangalore",
+          lpa: "22",
+          father: "Shiva Kumar",
+          mother: "Kalavathi",
+          siblings: "One sister - Married",
+          address: "Visakhapatnam",
+          phone1: null,
+          phone2: null,
+          image: "1qH2PYTnrDYEnN1WCVvat1fKubkSo8k93",
+        },
+        {
+          type: "Bride",
+          name: "Kavya Karlapudi",
+          age: "27 Yrs 9 Months 16 Days",
+          ageDiff: "6 Years 0 Months 29 Days",
+          profileSource: "Sri Mangalyam Matrimony",
+          dob: "6/23/1998",
+          tob: "8:36",
+          nakshatram: "Mrigasira",
+          padam: null,
+          raasi: "Vrishabha",
+          animal: null,
+          brideSide: null,
+          divili: null,
+          height: "5.4",
+          color: "White",
+          education: "B.Tech",
+          company: null,
+          location: "Bangalore",
+          lpa: "12",
+          father: null,
+          mother: null,
+          siblings: "One brother",
+          address: "Rajahmundry & Vijayawada",
+          phone1: "9030423042",
+          phone2: "7095789175",
+          image: "1ZDGRqpp4EN5c5vhHKOHsuJ0LZ4m442xg",
+        },
+        {
+          type: "Bride",
+          name: "Swathi Chiruvella",
+          age: "27 Yrs 3 Months 29 Days",
+          ageDiff: "6 Years 6 Months 15 Days",
+          profileSource: "Sri Mangalyam Matrimony",
+          dob: "12/10/1998",
+          tob: "15:59",
+          nakshatram: "Poorva Phalguni",
+          padam: null,
+          raasi: "Simha",
+          animal: null,
+          brideSide: null,
+          divili: null,
+          height: "5.4",
+          color: "White",
+          education: "B.Tech",
+          company: null,
+          location: "Bangalore",
+          lpa: "15",
+          father: null,
+          mother: null,
+          siblings: "One sister - married",
+          address: "Vijayawada & Ongole",
+          phone1: "9849708209",
+          phone2: null,
+          image: "16Yjp8sG82wL2d6c7hYqPyCUrB4gOtsqh",
+        },
+        {
+          type: "Bride",
+          name: "Sowmya Gandepalli",
+          age: "27 Yrs 11 Months 12 Days",
+          ageDiff: "5 Years 11 Months 2 Days",
+          profileSource: "Sri Mangalyam Matrimony",
+          dob: "4/27/1998",
+          tob: "20:28",
+          nakshatram: "Krithika",
+          padam: null,
+          raasi: "Mesha",
+          animal: null,
+          brideSide: null,
+          divili: null,
+          height: "5.4",
+          color: "White",
+          education: "B.Tech",
+          company: null,
+          location: "Bangalore",
+          lpa: "10",
+          father: null,
+          mother: null,
+          siblings: "One brother- un married",
+          address: "Visakhapatnam & Rajahmundry",
+          phone1: "9299992226",
+          phone2: "8500751564",
+          image: "1f_6EAfN3BJlNY5IeQy9ffID-JnTX6K1Y",
+        },
+        {
+          type: "Bride",
+          name: "Aparanjitha Kuntsam",
+          age: "31 Yrs 6 Months 25 Days",
+          ageDiff: "2 Years 3 Months 20 Days",
+          profileSource: "Gandla Community - VJA",
+          dob: "9/14/1994",
+          tob: "21:30",
+          nakshatram: "Purva Ashada",
+          padam: null,
+          raasi: "Dhanusha",
+          animal: null,
+          brideSide: null,
+          divili: null,
+          height: "5",
+          color: "White",
+          education: "MBA",
+          company: null,
+          location: "Hyderabad",
+          lpa: "7.5",
+          father: "Baburao",
+          mother: "Lakshmi",
+          siblings: "One sister- un married & Brother",
+          address: "Narsipatnam",
+          phone1: null,
+          phone2: null,
+          image: "1UktyjRnQhxOcOKUaXX6GjEIfbD85A2nn",
+        },
+        {
+          type: "Bride",
+          name: "Haritha Peruri",
+          age: "25 Yrs 5 Months 0 Days",
+          ageDiff: "8 Years 5 Months 14 Days",
+          profileSource: "Gandla Community - VJA",
+          dob: "11/8/2000",
+          tob: "17:45",
+          nakshatram: "Utthara Bhadrapada",
+          padam: null,
+          raasi: "Meena",
+          animal: null,
+          brideSide: null,
+          divili: null,
+          height: "5.4",
+          color: "Fair",
+          education: "Msc - Organic Chemistry",
+          company: null,
+          location: "Ravikampadu",
+          lpa: null,
+          father: "Venkata Ratnam",
+          mother: "Sree vani",
+          siblings: "One sister- married",
+          address: "Ravikampadu",
+          phone1: null,
+          phone2: null,
+          image: "1oesJdDD6J4dBzIPTshVEZx78okvBUCDf",
+        },
+        {
+          type: "Bride",
+          name: "Yamini Krishna Chiruvella ",
+          age: "30 Yrs 0 Months 0 Days",
+          ageDiff: "3 Years 10 Months 14 Days",
+          profileSource: "Gandla Community - VJA",
+          dob: "4/8/1996",
+          tob: "23:20",
+          nakshatram: null,
+          padam: null,
+          raasi: null,
+          animal: null,
+          brideSide: null,
+          divili: null,
+          height: "5.7",
+          color: "Fair",
+          education: "MBBS",
+          company: null,
+          location: null,
+          lpa: null,
+          father: null,
+          mother: null,
+          siblings: "One sister- married, One brother - unmarried",
+          address: "Naidupeta town",
+          phone1: null,
+          phone2: null,
+          image: "1eRPs_K8N5uZLPG9lzu7EHF1VY2g3mC-n",
+        },
+      ];
+
+      const profiles = [...profiles1, ...profiles2];
+      const NA = (v) => (v ? v : "NA");
+
+      const formatAge = (ageStr) => {
+        if (!ageStr) return "NA";
+        const match = ageStr.match(/(\d+)\s*Yrs.*?(\d+)/);
+        return match ? `${match[1]}.${match[2]} Yrs` : ageStr;
+      };
+
+      const container = document.getElementById("container");
+
+      /* DRAWER */
+      function openDrawer(p) {
+        const d = document.getElementById("drawer");
+
+        d.innerHTML = `
+          <h3>${p.name}</h3>
+          <p><b>Age:</b> ${p.age}</p>
+
+          <h4>Birth</h4>
+          <p>${p.dob} | ${p.tob}</p>
+
+          <h4>Astro</h4>
+          <p>${p.nakshatram} | ${p.padam} | ${p.raasi}</p>
+
+          <h4>Professional</h4>
+          <p>${p.education} - ${p.company}</p>
+
+          <h4>Family</h4>
+          <p>${p.father} / ${p.mother}</p>
+
+          <h4>Contact</h4>
+          <p>${p.phone1}</p>
+        `;
+
+        d.classList.add("open");
+      }
+
+      /* MODAL */
+      function openModal(src) {
+        src = `https://lh3.googleusercontent.com/d/${src}`;
+        document.getElementById("modal").style.display = "flex";
+        document.getElementById("modalImg").src = src;
+      }
+
+      function closeModal() {
+        document.getElementById("modal").style.display = "none";
+      }
+
+      function outsideClick(e) {
+        if (e.target.id === "modal") closeModal();
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeModal();
+      });
+
+      let draggedCard = null;
+
+      document.addEventListener("dragstart", (e) => {
+        if (e.target.classList.contains("card")) {
+          draggedCard = e.target;
+          e.target.style.opacity = "0.5";
+        }
+      });
+
+      document.addEventListener("dragend", (e) => {
+        if (e.target.classList.contains("card")) {
+          e.target.style.opacity = "1";
+        }
+      });
+
+      document.addEventListener("dragover", (e) => {
+        e.preventDefault();
+
+        const container = document.getElementById("container");
+        const afterElement = getDragAfterElement(container, e.clientX);
+
+        if (afterElement == null) {
+          container.appendChild(draggedCard);
+        } else {
+          container.insertBefore(draggedCard, afterElement);
+        }
+      });
+
+      function getDragAfterElement(container, x) {
+        const cards = [...container.querySelectorAll(".card:not(.dragging)")];
+
+        return cards.reduce(
+          (closest, child) => {
+            const box = child.getBoundingClientRect();
+            const offset = x - box.left - box.width / 2;
+
+            if (offset < 0 && offset > closest.offset) {
+              return { offset: offset, element: child };
+            } else {
+              return closest;
+            }
+          },
+          { offset: Number.NEGATIVE_INFINITY },
+        ).element;
+      }
+
+      function getAgeInMonths(ageStr) {
+        if (!ageStr) return 0;
+        const yrs = parseInt(ageStr.match(/(\d+)\s*Yrs/)?.[1] || 0);
+        const months = parseInt(ageStr.match(/(\d+)\s*Months/)?.[1] || 0);
+        return yrs * 12 + months;
+      }
+
+      function getDiffInMonths(diffStr) {
+        if (!diffStr) return 0;
+        const yrs = parseInt(diffStr.match(/(\d+)\s*Years/)?.[1] || 0);
+        const months = parseInt(diffStr.match(/(\d+)\s*Months/)?.[1] || 0);
+        return yrs * 12 + months;
+      }
+
+      function applySort() {
+        const type = document.getElementById("sortBy").value;
+        const order = document.getElementById("sortOrder").value;
+
+        if (!type) return;
+
+        profiles.sort((a, b) => {
+          let valA, valB;
+
+          switch (type) {
+            case "age":
+              valA = getAgeInMonths(a.age);
+              valB = getAgeInMonths(b.age);
+              break;
+
+            case "ageDiff":
+              valA = getDiffInMonths(a.ageDiff);
+              valB = getDiffInMonths(b.ageDiff);
+              break;
+
+            case "lpa":
+              valA = parseFloat(a.lpa || 0);
+              valB = parseFloat(b.lpa || 0);
+              break;
+
+            case "location":
+              valA = (a.location || "").toLowerCase();
+              valB = (b.location || "").toLowerCase();
+              return order === "asc"
+                ? valA.localeCompare(valB)
+                : valB.localeCompare(valA);
+
+            case "compatibility":
+              valA = a.brideSide === "Yes" ? 1 : 0;
+              valB = b.brideSide === "Yes" ? 1 : 0;
+              break;
+
+            case "height":
+              valA = getHeightInInches(a.height || 0);
+              valB = getHeightInInches(b.height || 0);
+              break;
+          }
+
+          return order === "asc" ? valA - valB : valB - valA;
+        });
+
+        renderProfiles();
+      }
+
+      function getHeightInInches(h) {
+        // if (!h) return 0;
+
+        const parts = h?.split(".");
+        const feet = parseInt(parts?.[0] || 0);
+        const inches = parseInt(parts?.[1] || 0);
+
+        return feet * 12 + inches;
+      }
+
+      function renderProfiles() {
+        container.innerHTML = "";
+
+        profiles.forEach((p) => {
+          const card = document.createElement("div");
+          // card.className = "card";
+          card.className = "card";
+          card.setAttribute("draggable", true);
+
+          if (p.image && !p.image.startsWith("http")) {
+            p.imageUrl = `https://lh3.googleusercontent.com/d/${p.image}=s300-c`;
+          }
+
+          const isGood = p.brideSide === "Yes";
+
+          card.innerHTML = `
+              <img src="${p.imageUrl}" onclick="openModal('${p.image}'); event.stopPropagation();">
+
+              <div class="name">${NA(p.name)}</div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; margin:6px 0;">
+                <div style="font-weight:600;">
+                  👤 ${formatAge(p.age)}
+                </div>
+
+                <div style="
+                  background:${isGood ? "#e6f7ee" : "#fdecea"};
+                  color:${isGood ? "green" : "red"};
+                  padding:4px 10px;
+                  border-radius:20px;
+                  font-size:12px;
+                  font-weight:600;
+                ">
+                  ${NA(p.ageDiff)}
+                </div>
+              </div>
+
+              <div style="
+                display:inline-block;
+                background:${isGood ? "#28a745" : "#dc3545"};
+                color:white;
+                padding:4px 10px;
+                border-radius:20px;
+                font-size:12px;
+                margin-bottom:6px;
+              ">
+                ${isGood ? "✔ Compatible" : "✖ Not Compatible"}
+              </div>
+
+              <div class="group">
+                <div class="row">🎂 ${NA(p.dob)} | ⏰ ${NA(p.tob)}</div>
+                <div class="row">📍 ${NA(p.location)}</div>
+              </div>
+
+              <div class="group">
+                <div class="row">✨ ${NA(p.nakshatram)} | 🔢 ${NA(p.padam)}</div>
+                <div class="row">🌙 ${NA(p.raasi)} | 🐾 ${NA(p.animal)}</div>
+              </div>
+
+              <div class="group">
+                <div class="row">📏 ${NA(p.height)} | 🎨 ${NA(p.color)}</div>
+              </div>
+
+              <div class="group">
+                <div class="row">🎓 ${NA(p.education)}</div>
+                <div class="row">🏢 ${NA(p.company)}</div>
+                <div class="row">💰 ${NA(p.lpa)}</div>
+              </div>
+
+              <div class="group">
+                <div class="row">👨 ${NA(p.father)} | 👩 ${NA(p.mother)}</div>
+                <div class="row">👪 ${NA(p.siblings)}</div>
+              </div>
+
+              <div class="group">
+                <div class="row">🏠 ${NA(p.address)}</div>
+                <div class="row">📞 ${NA(p.phone1)} ${p.phone2 ? " | " + p.phone2 : ""}</div>
+              </div>
+
+              <div class="group">
+                <div class="row">📂 ${NA(p.profileSource)}</div>
+              </div>
+            `;
+
+          card.onclick = () => openDrawer(p);
+          container.appendChild(card);
+        });
+      }
+
+      renderProfiles();
+    </script>
+  </body>
+</html>
